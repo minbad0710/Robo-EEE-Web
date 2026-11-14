@@ -56,13 +56,13 @@ export default function CompetitionsPage() {
 
       <Track
         number="02"
-        title="RoboCup@Home Challenge"
-        description="The largest international service robotics league. Teams are evaluated in realistic domestic environments across three complex tasks - Human-Robot Interaction, autonomous Pick-and-Place, and General-Purpose Service Robot command decoding."
+        title="RoboCup@Home"
+        description="The largest international service robotics league. Teams are evaluated in realistic domestic environments across four complex challenges - Human Robot Interaction, Pick and Place, General Purpose Service Robot, and Doing Laundry Challenges."
         figure="2027"
         figureLabel="Target Qualification"
         media={
           <div className="media-tile aspect-[16/10] md:aspect-[1280/440]">
-            <img src={track2Banner} alt="Robotic arm picking up a cup in a home living room" />
+            <img src={track2Banner} alt="Service robot handing a drink can to a visitor at a RoboCup@Home demonstration" />
           </div>
         }
         // Hidden for now — uncomment to show the HRI / Manipulation / Goal Season row again

@@ -1,5 +1,4 @@
-# Members' original photos (used once by backend/seed to upload to Cloudinary). Never commit them.
-Photo/
+
 
 # frontend/ and backend/ have their own .gitignore files; these are a safety net
 node_modules/

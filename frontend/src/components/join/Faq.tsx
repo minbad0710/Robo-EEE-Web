@@ -1,5 +1,19 @@
 import { faqs } from '../../data/site'
 
+const EMAIL = /([\w.+-]+@[\w-]+\.[\w.-]*\w)/
+
+// Answer text with every email address turned into a link that opens a new email to it
+const withEmailLinks = (text: string) =>
+  text.split(EMAIL).map((part, index) =>
+    index % 2 === 1 ? (
+      <a key={index} href={`mailto:${part}`} className="faq-email">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  )
+
 export default function Faq() {
   return (
     <section>
@@ -21,7 +35,24 @@ export default function Faq() {
                 </h3>
                 <span className="faq-item__icon" aria-hidden="true" />
               </summary>
-              <p className="max-w-[640px] pr-[44px] pb-[20px] text-sm leading-relaxed text-body">{faq.answer}</p>
+              <div className="flex max-w-[640px] flex-col gap-[10px] pr-[44px] pb-[20px] text-sm leading-relaxed text-body">
+                <p>{withEmailLinks(faq.answer)}</p>
+                {faq.list &&
+                  (faq.numbered ? (
+                    <ol className="flex list-decimal flex-col gap-[6px] pl-[20px] marker:font-[600] marker:text-body">
+                      {faq.list.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <ul className="list-disc pl-[20px] marker:text-primary-dark">
+                      {faq.list.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ))}
+                {faq.note && <p>{withEmailLinks(faq.note)}</p>}
+              </div>
             </details>
           ))}
         </div>

@@ -44,9 +44,9 @@ const pageDetails: Record<string, { description: string; keywords: string[] }> =
     description: 'Recruitment, FAQ and how to apply',
     keywords: ['join', 'apply', 'application', 'recruitment', 'recruiting', 'sign up', 'faq', 'questions', 'selection process', 'interview', 'contact'],
   },
-  '/news': {
+  '/blog': {
     description: 'Updates, results and workshops',
-    keywords: ['updates', 'blog', 'articles', 'posts', 'archives', 'the dispatch', ...newsPosts.map((p) => p.title)],
+    keywords: ['updates', 'blog', 'news', 'articles', 'posts', 'archives', 'the dispatch', ...newsPosts.map((p) => p.title)],
   },
 }
 

@@ -8,10 +8,11 @@ export default function JoinPage() {
       <PageHero
         eyebrow="Become an Autonomist"
         title="Join Team Robo"
-        description="Pioneer new navigation baselines, integrate multi-sensor custom hardware assemblies, and represent NTU on premier global arenas."
+        description="Passionate about robotics, autonomous software, mechanical design, embedded hardware, or team operations and sponsorships? Join Team Robo to build, scale, and deploy intelligent robots on the global stage."
         descriptionClassName="max-w-[680px]"
-      />
-      <ApplyCta />
+      >
+        <ApplyCta />
+      </PageHero>
       <Faq />
     </>
   )

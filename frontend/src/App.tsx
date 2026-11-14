@@ -27,7 +27,7 @@ const routes: Record<string, Route> = {
   '/team': { page: TeamPage, title: 'Team · Team Robo@EEE' },
   '/sponsors': { page: SponsorsPage, title: 'Sponsors · Team Robo@EEE' },
   '/join': { page: JoinPage, title: 'Join Us · Team Robo@EEE' },
-  '/news': { page: NewsPage, title: 'News · Team Robo@EEE' },
+  '/blog': { page: NewsPage, title: 'Blog · Team Robo@EEE' },
   // One page per competition in the header's Competitions dropdown
   ...Object.fromEntries(
     competitionEvents.map((event) => [
@@ -44,8 +44,13 @@ if (import.meta.env.DEV) {
   if (missing.length > 0) console.warn(`Pages missing from the header search: ${missing.join(', ')}`)
 }
 
+// Old addresses of renamed pages, so existing links and bookmarks still work
+const renamedPaths: Record<string, string> = { '/news': '/blog' }
+
 // Ignore a trailing slash so /about/ matches /about
-const currentPath = window.location.pathname.replace(/(.)\/+$/, '$1')
+const requestedPath = window.location.pathname.replace(/(.)\/+$/, '$1')
+const currentPath = renamedPaths[requestedPath] ?? requestedPath
+if (currentPath !== requestedPath) window.history.replaceState(null, '', currentPath + window.location.search + window.location.hash)
 const route = routes[currentPath] ?? routes['/']
 
 function App() {

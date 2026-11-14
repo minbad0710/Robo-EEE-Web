@@ -1,7 +1,7 @@
 # Team Robo@EEE — Website
 
 Front-end for the Team Robo@EEE website (NTU School of Electrical and Electronic Engineering).
-It contains all eight pages — **Home**, **About**, **Competitions**, **Technology**, **Team**, **Sponsors**, **Join Us** and **News** — built from the team's Figma design.
+It contains all eight pages — **Home**, **About**, **Competitions**, **Technology**, **Team**, **Sponsors**, **Join Us** and **Blog** — built from the team's Figma design.
 
 ## Getting started
 
@@ -74,6 +74,7 @@ Robo@EEE-web/
     │   ├── competitions/   # Track (one competition track), Milestones
     │   ├── technology/     # Deployments, Gallery
     │   ├── team/           # Members (year list + department tabs, advisors included + member cards)
+    │   ├── robot/          # RobotViewer (3D model with photo fallback), RobotViewerCanvas (three.js, lazy-loaded)
     │   ├── sponsors/       # CorePartners, SponsorWall, PartnerCta
     │   ├── join/           # ApplyCta, Faq
     │   └── news/           # NewsGrid
@@ -217,6 +218,16 @@ The Team page's advisors and members come from the backend (`GET /api/team-membe
 - Photos are cropped around the face and sized per screen by Cloudinary (`getOptimizedImageUrl()` in `utils/cloudinary.ts`), so any photo shape works.
 - The API address is `http://localhost:5000/api` in development. **For the deployed site, set `VITE_API_URL`** (e.g. in Vercel → Settings → Environment Variables) to the deployed backend's URL. Without it, the deployed Team page shows "The member list couldn't be loaded". The backend's `CLIENT_ORIGIN` must also include the site's URL.
 
+## 3D robot viewer (Galaxea R1)
+
+On the Technology page, the Galaxea R1 row shows an interactive 3D model (drag to rotate, scroll or pinch to zoom) instead of a photo: `components/robot/RobotViewer.tsx`, reusable for other robots via `data/robots.ts` (URDF, display pose, colours per link).
+
+- three.js, React Three Fiber and drei are in a separate JS chunk (`RobotViewerCanvas.tsx`), downloaded only when the viewer is about to scroll into view. The main bundle grows by ~4 KB.
+- The photo (`assets/technology/deployment-2.webp`) shows while the model loads, and stays if WebGL is missing or loading fails.
+- **three.js is pinned to 0.182.0**: newer versions print a `THREE.Clock` deprecation warning from React Three Fiber 9.8.
+- Model files: `public/models/r1/` (trimmed URDF + 34 `.glb` meshes, ~0.6 MB, ~148k triangles), built from the original 32 MB STL files by `tools/build-r1-assets.mjs`. To rebuild: put the source in `tools/r1-source/` (git-ignored; see the comment at the top of the script) and run `yarn build:r1`.
+- Source: [userguide-galaxea/robot_descriptions](https://github.com/userguide-galaxea/robot_descriptions), `r1_description/`, commit `72008ea9`. **That repo has no licence: get Galaxea's permission before deploying publicly.**
+
 ## Images
 
 All photos are **demo images** for now. Each page has its own folder in `src/assets/`, and every file is named after **where it appears**. To change a picture, replace the file with one of the same name. No code changes are needed.
@@ -242,6 +253,6 @@ All photos are **demo images** for now. Each page has its own folder in `src/ass
 
 ## To do
 
-- Article pages (or real links) for each News post's **Read More**.
+- Article pages (or real links) for each Blog post's **Read More**.
 - Replace `applyUrl` (currently an email) with the real application form link.
 - A sponsorship deck PDF for the Sponsors page.

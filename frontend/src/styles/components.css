@@ -34,7 +34,7 @@
  * The border-image paints the band and its lines past the section's own width out to the screen edges (most
  * sections are a .page-container, max 1440px wide); <main>'s overflow-x-clip trims the overhang.
  * A section with .section-plain keeps the page colour and is left out of the count, for a section that should read
- * as a continuation of the one above (Technology's Robot Deployments, under the page title).
+ * as a continuation of the one above.
  */
 main > :nth-child(even of section:not(.section-plain)) {
   border-image: linear-gradient(
@@ -647,75 +647,118 @@ main > :nth-child(even of section:not(.section-plain)) {
   object-fit: cover;
 }
 
-/* Technology — robot deployment rows (full-bleed photo + tinted text panel) */
-.deployment-photo {
-  position: relative;
-  aspect-ratio: 16 / 10;
+/* Technology — robot showcases (Deployments.tsx): open layout, no boxes */
+.showcase-photo {
+  aspect-ratio: 4 / 3;
   overflow: hidden;
+  border-radius: 16px;
   background: var(--color-surface);
-  border-color: var(--color-line);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
 }
 
-.deployment-photo img {
-  position: absolute;
-  inset: 0;
+.showcase-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* A product shot shown whole (`contain` in Deployments.tsx, e.g. Galaxea R1) has a white background, so the tile
-   is white around it too, instead of a white box floating in a dark tile */
-.deployment-photo:has(img.object-contain) {
-  background: #ffffff;
-}
-
-.deployment-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2rem;
-  background: var(--color-surface-soft);
-  padding: 2.5rem var(--container-gutter);
+/* A tall, frameless stage for the 3D model, so there's plenty of room to rotate and zoom */
+.showcase-model {
+  position: relative;
+  height: 420px;
 }
 
 @media (min-width: 768px) {
-  .deployment-panel {
-    padding: 3rem var(--container-gutter-md);
+  .showcase-model {
+    height: 520px;
   }
 }
 
 @media (min-width: 1024px) {
-  .deployment-photo {
-    aspect-ratio: auto;
-    min-height: 400px;
-  }
-
-  .deployment-panel {
-    min-height: 400px;
-    padding: 3rem 3rem 2.75rem;
-  }
-
-  /* Panel on the left edge: line its text up with the page content above */
-  .deployment-panel--left {
-    padding-left: var(--container-gutter-md);
+  .showcase-model {
+    height: 620px;
   }
 }
 
-@media (min-width: 1280px) {
-  .deployment-photo,
-  .deployment-panel {
-    min-height: 456px;
-  }
+/* One robot per row. The Deployments section is itself a grey band (it's the page's second section); every other
+   row switches back to the page colour, with thin lines along its edges, painted out to the screen edges. */
+.showcase-row {
+  padding-block: 64px;
+}
 
-  .deployment-panel {
-    padding-left: 3.5rem;
+@media (min-width: 768px) {
+  .showcase-row {
+    padding-block: 96px;
   }
+}
 
-  /* Matches .page-container's left edge, also on screens wider than 1440px */
-  .deployment-panel--left {
-    padding-left: max(var(--container-gutter-lg), calc((100vw - var(--container-max)) / 2));
-  }
+.showcase-row:nth-child(even) {
+  border-image: linear-gradient(
+      var(--color-line) 0 1px,
+      var(--color-page) 1px calc(100% - 1px),
+      var(--color-line) calc(100% - 1px)
+    )
+    fill 0 / / 0 100vw;
+}
+
+/* Spec chips under each robot's description: cyan accent so they stand out */
+.spec-chip {
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(0 245 255 / 0.45);
+  border-radius: 9999px;
+  background: rgb(0 245 255 / 0.08);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--color-primary-dark);
+}
+
+/* Interactive 3D robot (RobotViewer): fills its box. No frame, just a soft glow behind the robot that fades into
+   the page; the photo is the poster and fallback */
+.robot-viewer {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 50% at 50% 50%, rgb(255 255 255 / 0.06), transparent 70%);
+}
+
+/* Poster/fallback: the white product photo, shown whole as a card in the middle of the stage */
+.robot-viewer .robot-viewer__poster {
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  height: calc(100% - 2rem);
+  width: auto;
+  max-width: calc(100% - 2.5rem);
+  border-radius: 6px;
+  object-fit: contain;
+  translate: -50% -50%;
+  transition: opacity 0.6s ease;
+}
+
+.robot-viewer__poster--hidden {
+  opacity: 0;
+}
+
+.robot-viewer__stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.robot-viewer__stage--ready {
+  opacity: 1;
+}
+
+/* OrbitControls sets touch-action: none, which would trap the page on phones. pan-y hands vertical swipes back
+   to the browser (the page scrolls) and keeps horizontal drags for rotating the robot. */
+.robot-viewer__canvas canvas {
+  touch-action: pan-y !important;
+  cursor: grab;
+}
+
+.robot-viewer__canvas canvas:active {
+  cursor: grabbing;
 }
 
 /* Technology — gallery photos */
@@ -862,6 +905,21 @@ main > :nth-child(even of section:not(.section-plain)) {
 .faq-item summary:focus-visible {
   outline: 2px solid var(--color-primary-dark);
   outline-offset: 4px;
+}
+
+/* Email address in an answer: opens a new email to it */
+.faq-email {
+  color: var(--color-primary-dark);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-primary-dark) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.faq-email:hover,
+.faq-email:focus-visible {
+  text-decoration-color: currentColor;
 }
 
 /* Plus icon that turns into a minus when the question is open */

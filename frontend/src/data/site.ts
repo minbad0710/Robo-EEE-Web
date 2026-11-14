@@ -39,7 +39,7 @@ export const navLinks: NavLink[] = [
   { label: 'Team', href: '/team' },
   { label: 'Sponsors', href: '/sponsors' },
   { label: 'Join Us', href: '/join' },
-  { label: 'News', href: '/news' },
+  { label: 'Blog', href: '/blog' },
 ]
 
 // The footer keeps the original four page links
@@ -61,9 +61,9 @@ export const contactLinks: ContactLink[] = [
 export type Benchmark = { medal: string; result: string; event: string; team: string }
 
 export const benchmarks: Benchmark[] = [
-  { medal: '🥈', result: '2nd Place', event: 'ICRA BARN 2024', team: 'as MLDA@EEE' },
-  { medal: '🏅', result: 'Finalist', event: 'ICRA BARN 2025', team: 'as MLDA@EEE' },
-  { medal: '🥇', result: '1st Place (Sim)', event: 'BARN 2026', team: 'as Team Robo' },
+  { medal: '🥈', result: '2nd Place', event: 'ICRA BARN 2024', team: 'as MLDA Robo Team' },
+  { medal: '🏅', result: 'Finalist', event: 'ICRA BARN 2025', team: 'as MLDA Robo Team' },
+  { medal: '🥇', result: '1st Place (Sim)', event: 'BARN 2026', team: 'as MLDA Robo Team' },
 ]
 
 // `description` is shown on the Home page cards and the Technology page; `label` and `specs` (one line per entry) on the Technology page
@@ -92,7 +92,7 @@ export const platforms: Platform[] = [
     description:
       'An in-house mobile manipulator being developed for RoboCup@Home, with a modular design supporting integration, maintenance and iterative testing.',
     label: 'RoboCup@Home Custom',
-    specs: ['Dual Jetson AGX Orin · Mecanum Drive', '3D Lidar · Custom 7-DoF Manipulator'],
+    specs: ['Jetson AGX Orin · Mecanum Drive', '7-DoF OpenArm', '2D Lidar · Realsense D455 & D405'],
   },
 ]
 
@@ -113,32 +113,46 @@ export const robocupFocus: TrackStat[] = [
 
 export type Milestone = { date: string; title: string; description: string; highlight?: boolean }
 
+// Newest first
 export const milestones: Milestone[] = [
   {
-    date: 'Apr 2026',
-    title: 'Undergraduate Onboarding',
-    description: 'ROS2, manipulator kinematic planning, custom SLAM tuning bootcamps.',
-  },
-  {
-    date: 'Jul 2026',
-    title: 'ICRA BARN Finals',
-    description: 'Physical deployment of Jackal platforms in cluttered arena environments.',
-  },
-  {
-    date: 'Nov 2026',
-    title: 'RoboCup@Home R1 Dev',
-    description: 'Galaxea R1 integration for home automation and manipulation scripts.',
-  },
-  {
-    date: 'Feb 2027',
-    title: 'TDP Submission',
-    description: 'Technical Design Papers detailing modular hardware architecture and algorithms.',
-  },
-  {
-    date: 'Jul 2027',
-    title: 'RoboCup Physical Finals',
-    description: 'High-complexity service benchmarks live on stage at the international arena.',
+    date: 'Jun 2027',
+    title: 'RoboCup@Home Physical Competition',
+    description: 'Compete in the international RoboCup@Home physical competition.',
     highlight: true,
+  },
+  {
+    date: 'May 2027',
+    title: 'IEEE ICRA BARN Physical Finals',
+    description: 'Compete in the autonomous navigation physical finals at IEEE ICRA.',
+  },
+  {
+    date: 'Apr 2027',
+    title: 'ICRA BARN Qualification Submission',
+    description: 'Submit final qualification materials and simulation benchmarks for the IEEE ICRA BARN Challenge.',
+  },
+  {
+    date: 'Dec 2026',
+    title: 'RoboCup@Home Qualification Submission',
+    description: 'Submit the Team Description Paper (TDP), qualification video, and team website to the RoboCup committee.',
+  },
+  {
+    date: 'Aug 2026',
+    title: 'Open Recruitment & Expansion',
+    description:
+      'Conducted an open recruitment drive and ROS 2 workshop, expanding Team Robo to 33 members across software, hardware, and operations.',
+  },
+  {
+    date: 'Jun 2026',
+    title: '3rd Place at IEEE ICRA BARN Challenge',
+    description:
+      'Placed 3rd overall in the 2026 IEEE ICRA BARN Challenge physical finals for autonomous navigation in highly constrained environments.',
+  },
+  {
+    date: 'Apr 2026',
+    title: 'Team Independence',
+    description:
+      'Spun off from MLDA@EEE to operate as an independent robotics team under NTU EEE, simultaneously launching our RoboCup@Home track.',
   },
 ]
 
@@ -163,18 +177,18 @@ export type CorePartner = { name: string; mark: string; description: string; hre
 
 export const corePartners: CorePartner[] = [
   {
-    name: 'MLDA@EEE Initiative',
+    name: 'MLDA@EEE',
     mark: 'MLDA',
     href: 'https://www.ntu.edu.sg/eee/student-life/mlda',
     description:
-      'Our originating student division. Generously provided the initial Jackal robotic baseline systems and computational structures before rebranding under direct institutional backing.',
+      'The student club where our team originally incubated. MLDA@EEE supported our early foundation by providing the Clearpath Jackal UGV platform prior to our establishment as an independent competition team.',
   },
   {
-    name: 'Garage@EEE Advancement Route',
+    name: 'Garage@EEE',
     mark: 'GARAGE',
     href: 'https://www.garage-eee.com/',
     description:
-      'The dedicated workshop space and experimental proving grounds where robotic hardware models undergo robust validation tests, low-level integration, and payload modifications.',
+      'Our collaborating student innovation club, which supports Team Robo under its Advancement Route program and provides the workspace and tool benches for all our mechanical builds, low-level integration, and system validation.',
   },
 ]
 
@@ -192,45 +206,47 @@ export const sponsorshipEmail = 'teamrobontu@gmail.com'
 // Where "Apply to Team Robo Now" goes — swap in the application form URL (e.g. a Google/Microsoft Form) when ready
 export const applyUrl = `mailto:teamrobontu@gmail.com?subject=${encodeURIComponent('Application to Team Robo')}`
 
-// Join Us page — FAQ for first-time visitors. Answers that mention dates or eligibility
+// Join Us page — FAQ for first-time visitors. Answers that mention roles or eligibility
 // should be checked by the team whenever recruitment details change.
-export type Faq = { question: string; answer: string }
+// `list` adds a bullet list under the answer (`numbered: true` for 1, 2, 3, …), and `note` a paragraph after it.
+export type Faq = { question: string; answer: string; list?: string[]; numbered?: boolean; note?: string }
 
 export const faqs: Faq[] = [
   {
     question: 'What is Team Robo?',
     answer:
-      "Team Robo is the competition robotics team of NTU's School of Electrical and Electronic Engineering, backed by the EEE Undergraduate Office. We build autonomous robots and compete internationally in the IEEE ICRA BARN Challenge (high-speed navigation) and RoboCup@Home (domestic service robots).",
+      'Team Robo is a student-led robotics competition team in Nanyang Technological University (NTU), backed by School of Electrical and Electronic Engineering (EEE). We build autonomous robots and compete internationally in the IEEE ICRA BARN Challenge (high-speed navigation) and RoboCup@Home (domestic service robots).',
   },
   {
     question: 'Who can join? Do I have to be an EEE student?',
     answer:
-      'Any NTU undergraduate is welcome to apply. Most of our work is engineering, but we also need people for business development, marketing and design, so students from outside EEE are encouraged too.',
+      'Any NTU undergraduate is welcome to apply, and every division is open to all majors. Our technical software and hardware teams include students from EEE, MAE, CCDS, and other schools, while our operations, business development, and branding roles welcome students from every background across NTU.',
   },
   {
     question: 'Do I need prior robotics experience?',
     answer:
-      'No. Curiosity and willingness to learn matter more than experience. Our technical workshop covers the basics (ROS2 navigation stacks and TF trees) before the practical assignment, so newcomers can catch up.',
-  },
-  {
-    question: 'When does recruitment happen?',
-    answer:
-      'Our main recruitment cycle runs in Semester 1. Smaller top-ups may happen in Semester 2 depending on which divisions need people. Follow us on Instagram or LinkedIn to hear when applications open.',
+      'No prior robotics experience is required. We run an introductory ROS 2 fundamentals workshop ahead of our practical recruitment assignment to give newcomers a solid starting point, though basic familiarity with coding, CAD, or general problem-solving is a plus.',
   },
   {
     question: 'What does the selection process look like?',
-    answer:
-      'There are four steps: (1) Publicity & sign-ups, where we email interested students; (2) a technical workshop, an intensive crash course on ROS2 navigation stack setups and basic TF trees; (3) a practical assignment, a modular coding task on obstacle navigation; and (4) an interview with the team and advisors to find the division that fits you best.',
+    answer: 'There are four steps:',
+    list: [
+      'Publicity & Sign-ups, where interested students register and receive timeline details.',
+      'An Introductory Workshop, such as a hands-on crash course on ROS 2 fundamentals to get newcomers started.',
+      'A Practical Assignment, tailored tasks for software & hardware team.',
+      'A Team Interview with our leads and members to match you with the division that fits you best.',
+    ],
+    numbered: true,
   },
   {
     question: 'What roles are available?',
-    answer:
-      'Software (perception, navigation and manipulation with ROS2), hardware (embedded systems and mechanical design), and non-technical roles in business development, marketing and design.',
+    answer: 'We are currently recruiting for the following non-technical and operations roles:',
+    list: ['Business Development Member', 'Branding & Marketing Lead', 'Branding & Marketing Member', 'Secretary'],
+    note: 'Interested in any of these positions—or looking to contribute to our technical divisions or another role? Reach out to us at teamrobontu@gmail.com.',
   },
   {
     question: 'I have more questions. How can I reach you?',
-    answer:
-      'Email us at teamrobontu@gmail.com or message us on Instagram (@robo_at_eee). We are happy to chat before you apply.',
+    answer: 'Email us at teamrobontu@gmail.com. We are happy to chat before you apply!',
   },
 ]
 

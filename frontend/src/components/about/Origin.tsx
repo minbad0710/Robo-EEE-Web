@@ -24,7 +24,7 @@ export default function Origin() {
 
         <aside className="info-card p-[24px] md:p-[28px]" data-aos="fade-left" data-aos-delay="150">
           <p className="eyebrow eyebrow--accent">Strategic Transition</p>
-          <h3 className="display-heading mt-[12px] text-h4">MLDA Robo → Team Robo</h3>
+          <h3 className="display-heading mt-[12px] text-[0.875rem] sm:text-[0.9375rem]">MLDA Robo → Team Robo@EEE</h3>
           <p className="mt-[16px] text-sm leading-relaxed text-muted">
             Direct research laboratory access, dedicated academic mentoring from EEE faculty, and
             long-term equipment acquisition channels essential to compete at top international standards.

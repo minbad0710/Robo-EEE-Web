@@ -8,6 +8,8 @@ type PageHeroProps = {
   titleClassName?: string
   /** Max width of the description paragraph */
   descriptionClassName?: string
+  /** Extra content under the description, e.g. buttons (Join Us page) */
+  children?: ReactNode
 }
 
 // Title block at the top of inner pages (About, Competitions, …). The grey band of the next section
@@ -18,6 +20,7 @@ export default function PageHero({
   description,
   titleClassName = 'max-w-[880px]',
   descriptionClassName = 'max-w-[560px]',
+  children,
 }: PageHeroProps) {
   return (
     <section className="page-container pt-[64px] pb-[64px] md:pt-[112px] md:pb-[80px]">
@@ -26,6 +29,8 @@ export default function PageHero({
       <h1 className={`display-heading mt-[20px] text-h1 leading-[1.15] ${titleClassName}`}>{title}</h1>
 
       {description && <p className={`mt-[24px] leading-relaxed text-muted ${descriptionClassName}`}>{description}</p>}
+
+      {children}
     </section>
   )
 }

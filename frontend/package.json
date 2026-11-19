@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "build:r1": "node tools/build-r1-assets.mjs"
+    "build:r1": "node tools/build-r1-assets.mjs",
+    "build:jackal": "node tools/build-jackal-assets.mjs",
+    "render:posters": "node tools/render-posters.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -16,8 +18,7 @@
     "aos": "^2.3.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "three": "0.182.0",
-    "urdf-loader": "^0.13.1"
+    "three": "0.182.0"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -40,6 +41,7 @@
     "eslint-plugin-react-refresh": "^0.5.6",
     "globals": "^17.12.0",
     "meshoptimizer": "^1.3.0",
+    "occt-import-js": "^0.0.23",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.69.0",

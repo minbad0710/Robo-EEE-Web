@@ -680,6 +680,12 @@ main > :nth-child(even of section:not(.section-plain)) {
   }
 }
 
+/* A low, wide robot (Jackal): a 4:3 stage like the photos, so it isn't lost in empty space */
+.showcase-model.showcase-model--wide {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
 /* One robot per row. The Deployments section is itself a grey band (it's the page's second section); every other
    row switches back to the page colour, with thin lines along its edges, painted out to the screen edges. */
 .showcase-row {
@@ -701,6 +707,20 @@ main > :nth-child(even of section:not(.section-plain)) {
     fill 0 / / 0 100vw;
 }
 
+/* Highlights under a robot's description (Platform.highlights): a cyan bar on the left, a short bold title, one
+   sentence */
+.platform-highlight {
+  padding-left: 16px;
+  border-left: 2px solid var(--color-primary-dark);
+}
+
+.platform-highlight__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
 /* Spec chips under each robot's description: cyan accent so they stand out */
 .spec-chip {
   padding: 0.5rem 1rem;
@@ -713,25 +733,27 @@ main > :nth-child(even of section:not(.section-plain)) {
 }
 
 /* Interactive 3D robot (RobotViewer): fills its box. No frame, just a soft glow behind the robot that fades into
-   the page; the photo is the poster and fallback */
+   the page; a render of the model is the poster and fallback */
 .robot-viewer {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   background: radial-gradient(ellipse 45% 50% at 50% 50%, rgb(255 255 255 / 0.06), transparent 70%);
 }
 
-/* Poster/fallback: the white product photo, shown whole as a card in the middle of the stage */
+/* Poster/fallback: a render of the 3D model from its starting view, made at the viewer's desktop size
+   (tools/render-posters.mjs). At full height and centred it lines up with the live model: on a 4:3 stage it fills
+   the box exactly; on the tall stage the 3D view frames the robot by its height, so any width works (a narrow box
+   only crops the poster's transparent sides). */
 .robot-viewer .robot-viewer__poster {
   position: absolute;
   inset: auto;
-  top: 50%;
+  top: 0;
   left: 50%;
-  height: calc(100% - 2rem);
+  height: 100%;
   width: auto;
-  max-width: calc(100% - 2.5rem);
-  border-radius: 6px;
-  object-fit: contain;
-  translate: -50% -50%;
+  max-width: none;
+  translate: -50% 0;
   transition: opacity 0.6s ease;
 }
 

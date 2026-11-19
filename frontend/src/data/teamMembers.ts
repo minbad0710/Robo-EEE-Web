@@ -19,19 +19,52 @@ export type TeamMember = {
 
 export type TeamMembersState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; members: TeamMember[] }
 
-// Loads every member (all years, advisors included) once, in the order the cards appear
+// Every member (all years, advisors included), in the order the cards appear. Fetched once per page load and shared.
+// The API lets browsers reuse the response for a minute, so a fetch made on another page (see prefetchTeamMembers)
+// is answered from the browser cache when the Team page opens.
+let request: Promise<TeamMember[]> | undefined
+let loaded: TeamMember[] | undefined
+
+function fetchTeamMembers(): Promise<TeamMember[]> {
+  if (!request) {
+    request = getJson<TeamMember[]>('/team-members').then((members) => (loaded = members))
+    // A failed request isn't kept, so the next try fetches again
+    request.catch(() => (request = undefined))
+  }
+  return request
+}
+
 export function useTeamMembers(): TeamMembersState {
-  const [state, setState] = useState<TeamMembersState>({ status: 'loading' })
+  const [state, setState] = useState<TeamMembersState>(() => (loaded ? { status: 'ready', members: loaded } : { status: 'loading' }))
 
   useEffect(() => {
-    const controller = new AbortController()
-    getJson<TeamMember[]>('/team-members', controller.signal)
-      .then((members) => setState({ status: 'ready', members }))
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ status: 'error' })
-      })
-    return () => controller.abort()
+    if (loaded) return
+    let active = true
+    fetchTeamMembers().then(
+      (members) => active && setState({ status: 'ready', members }),
+      () => active && setState({ status: 'error' }),
+    )
+    return () => {
+      active = false
+    }
   }, [])
 
   return state
+}
+
+// Starts loading the roster before the Team page opens, so its photos can start loading straight away:
+//   - as soon as someone points at, focuses or touches a link to /team (header, footer, search results)
+//   - otherwise once the current page has finished loading and the browser is idle
+// Call once when the app starts.
+export function prefetchTeamMembers() {
+  if (window.location.pathname === '/team') return
+  const prefetch = () => void fetchTeamMembers().catch(() => {})
+  const onIntent = (event: Event) => {
+    if (event.target instanceof Element && event.target.closest('a[href="/team"]')) prefetch()
+  }
+  for (const type of ['pointerover', 'focusin', 'touchstart']) document.addEventListener(type, onIntent, { passive: true })
+
+  const whenIdle = () => ('requestIdleCallback' in window ? requestIdleCallback(prefetch, { timeout: 3000 }) : setTimeout(prefetch, 1500))
+  if (document.readyState === 'complete') whenIdle()
+  else window.addEventListener('load', whenIdle, { once: true })
 }

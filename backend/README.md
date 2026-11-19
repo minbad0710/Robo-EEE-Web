@@ -16,7 +16,9 @@ If the MongoDB password contains special characters, URL-encode them in `DATABAS
 
 ## Deploying on Vercel
 
-The API runs on Vercel as its own project, from the same GitHub repo as the website. Vercel detects `server.js` as an Express app; no extra configuration is needed.
+The API runs on Vercel as its own project, from the same GitHub repo as the website. Vercel detects `server.js` as an Express app. `vercel.json` only sets the region: `sin1` (Singapore), close to the visitors and to the MongoDB Atlas cluster. If the cluster is somewhere else (Atlas → Database → the cluster's region), pick the [Vercel region](https://vercel.com/docs/regions) closest to it instead, since every request that isn't cached queries MongoDB.
+
+The public `GET /api/team-members` responses are cached (`middlewares/cache.middleware.js`): by Vercel's CDN for 5 minutes, then refreshed in the background, and by browsers for 1 minute. Changes made through the admin API therefore show up on the site within about 5 minutes.
 
 1. **MongoDB Atlas → Network Access:** allow access from anywhere (`0.0.0.0/0`). Vercel has no fixed IP address, so Atlas can't allow just Vercel. The database is then protected by its username and password only, so use a long random password.
 2. **Vercel → Add New → Project:** import the repo, set **Root Directory** to `backend` (the Framework Preset shows Express).
@@ -35,7 +37,7 @@ Each push to `main` redeploys both projects.
 | `services/` | Database queries |
 | `controllers/` | Read the request, call a service, send the response |
 | `routes/` | Match URLs to controllers |
-| `middlewares/` | Admin key check, 404 and error responses |
+| `middlewares/` | Admin key check, response caching, 404 and error responses |
 | `helper/` | Photo uploads to Cloudinary |
 | `utils/` | Small shared helpers |
 | `seed/` | The team roster and the script that loads it into the database |

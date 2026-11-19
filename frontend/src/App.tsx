@@ -13,6 +13,7 @@ import JoinPage from './pages/JoinPage'
 import NewsPage from './pages/NewsPage'
 import SponsorsPage from './pages/SponsorsPage'
 import TeamPage from './pages/TeamPage'
+import { prefetchTeamMembers } from './data/teamMembers'
 import TechnologyPage from './pages/TechnologyPage'
 
 type Route = { page: ComponentType; title: string }
@@ -68,6 +69,11 @@ function App() {
 
   useEffect(() => {
     document.title = route.title
+  }, [])
+
+  // The Team page's roster comes from the API: start loading it early (see data/teamMembers.ts)
+  useEffect(() => {
+    prefetchTeamMembers()
   }, [])
 
   const Page = route.page

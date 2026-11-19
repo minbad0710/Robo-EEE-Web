@@ -1,5 +1,5 @@
-// The 3D part of RobotViewer: three.js + React Three Fiber. Loaded lazily (its own JS chunk), so three.js is only
-// downloaded when a viewer is about to scroll into view.
+// The 3D part of RobotViewer: three.js + React Three Fiber, in its own JS chunk (only pages with a viewer download
+// it; RobotViewer starts the download early).
 // Galaxea R1 model: https://github.com/userguide-galaxea/robot_descriptions (r1_description/, commit 72008ea9).
 
 import { ContactShadows, OrbitControls } from '@react-three/drei'
@@ -9,96 +9,106 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import URDFLoader, { type URDFRobot } from 'urdf-loader'
-import type { RobotMaterial, RobotModel } from '../../data/robots'
+import type { RobotModel } from '../../data/robots'
+import { fetchModel } from './modelCache'
 
 export type RobotViewerCanvasProps = {
   model: RobotModel
-  // In or near the viewport: off-screen, nothing is drawn
-  active: boolean
-  autoRotate: boolean
   onReady: () => void
   onError: (error: unknown) => void
 }
 
 const FOV = 30
-// Starting view: a 3/4 view from the front, slightly above (radians)
+// Default starting view: a 3/4 view from the front, slightly above (radians); a model can set its own (RobotModel.view)
 const START_AZIMUTH = -0.5
 const START_ELEVATION = 0.12
+// Edges sharper than this stay sharp (crisp CAD look); smoother ones are shaded smooth
+const CREASE_ANGLE = Math.PI / 6
 
-type LoadedRobot = { robot: URDFRobot; height: number; width: number }
+type LoadedRobot = { robot: THREE.Group; height: number; width: number }
 
-// Loads the URDF and its meshes, keeping the link/joint structure so the joints can be posed
-function loadRobot(model: RobotModel): Promise<LoadedRobot> {
-  return new Promise((resolve, reject) => {
-    const manager = new THREE.LoadingManager()
-    const gltfLoader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder)
-    const urdfLoader = new URDFLoader(manager)
-    let robot: URDFRobot | undefined
-    let failed = false
-
-    urdfLoader.loadMeshCb = (path, _manager, _material, done) => {
-      gltfLoader.load(
-        path,
-        (gltf) => {
-          // The .glb files have no normals (smaller files): creased normals give the crisp CAD look
-          gltf.scene.traverse((child) => {
-            if (child instanceof THREE.Mesh) child.geometry = toCreasedNormals(child.geometry, Math.PI / 6)
-          })
-          done(gltf.scene)
-        },
-        undefined,
-        (error) => {
-          failed = true
-          reject(error)
-        },
-      )
-    }
-
-    manager.onError = (url) => {
-      failed = true
-      reject(new Error(`Could not load ${url}`))
-    }
-    manager.onLoad = () => {
-      if (failed || !robot) return
-      for (const [joint, value] of Object.entries(model.pose)) robot.setJointValue(joint, value)
-      applyMaterials(robot, model)
-
-      // URDF is Z-up, three.js is Y-up
-      robot.rotation.x = -Math.PI / 2
-      robot.updateMatrixWorld(true)
-      // Stand it on the floor (y = 0), centred on the origin
-      const box = new THREE.Box3().setFromObject(robot)
-      const center = box.getCenter(new THREE.Vector3())
-      robot.position.set(-center.x, -box.min.y, -center.z)
-      const size = box.getSize(new THREE.Vector3())
-      resolve({ robot, height: size.y, width: Math.max(size.x, size.z) })
-    }
-
-    urdfLoader.load(model.urdfUrl, (loaded) => (robot = loaded), undefined, (error) => {
-      failed = true
-      reject(error)
-    })
+// The .glb is already posed, coloured and standing on y = 0 (tools/build-r1-assets.mjs). It has no normals, to
+// keep it small: they're computed here.
+async function loadRobot(model: RobotModel): Promise<LoadedRobot> {
+  const data = await fetchModel(model.url)
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '')
+  gltf.scene.updateMatrixWorld(true)
+  const robot = new THREE.Group()
+  gltf.scene.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return
+    robot.add(new THREE.Mesh(creasedNormals(child.geometry, child.matrixWorld, CREASE_ANGLE), child.material))
+    child.geometry.dispose()
   })
+  const size = new THREE.Box3().setFromObject(robot).getSize(new THREE.Vector3())
+  return { robot, height: size.y, width: Math.max(size.x, size.z) }
 }
 
-function applyMaterials(robot: URDFRobot, model: RobotModel) {
-  const cache = new Map<RobotMaterial, THREE.MeshStandardMaterial>()
-  const materialFor = (spec: RobotMaterial) => {
-    if (!cache.has(spec)) cache.set(spec, new THREE.MeshStandardMaterial({ ...spec, side: THREE.DoubleSide }))
-    return cache.get(spec)!
+// Same result as three.js' toCreasedNormals, much faster: it walks the index buffer instead of matching vertices by
+// position strings (~0.6 s → a few ms for the R1). Each corner gets the average normal of the triangles around its
+// vertex that face within `creaseAngle` of its own triangle. Returns a non-indexed geometry with positions in
+// `matrix` space (the quantized .glb positions are scaled back to metres).
+function creasedNormals(source: THREE.BufferGeometry, matrix: THREE.Matrix4, creaseAngle: number) {
+  const attribute = source.getAttribute('position')
+  const vertexCount = attribute.count
+  const index = source.getIndex()?.array ?? Uint32Array.from({ length: vertexCount }, (_, i) => i)
+  const cornerCount = index.length
+  const triangleCount = cornerCount / 3
+
+  const positions = new Float32Array(vertexCount * 3)
+  const vertex = new THREE.Vector3()
+  for (let i = 0; i < vertexCount; i++) vertex.fromBufferAttribute(attribute, i).applyMatrix4(matrix).toArray(positions, i * 3)
+
+  // Unit normal of each triangle
+  const faceNormals = new Float32Array(triangleCount * 3)
+  for (let t = 0; t < triangleCount; t++) {
+    const a = index[t * 3] * 3
+    const b = index[t * 3 + 1] * 3
+    const c = index[t * 3 + 2] * 3
+    const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2]
+    const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2]
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx
+    const length = Math.hypot(nx, ny, nz) || 1
+    faceNormals[t * 3] = nx / length
+    faceNormals[t * 3 + 1] = ny / length
+    faceNormals[t * 3 + 2] = nz / length
   }
-  for (const [name, link] of Object.entries(robot.links)) {
-    const material = materialFor(model.materials[name] ?? model.defaultMaterial)
-    // Only this link's own meshes (its visuals), not the links further down the chain
-    for (const child of link.children) {
-      if (!('isURDFVisual' in child)) continue
-      child.traverse((object) => {
-        if (object instanceof THREE.Mesh) object.material = material
-      })
+
+  // The triangles around each vertex: triangles of vertex v are trianglesOf[start[v] .. start[v + 1])
+  const start = new Uint32Array(vertexCount + 1)
+  for (let k = 0; k < cornerCount; k++) start[index[k] + 1]++
+  for (let v = 0; v < vertexCount; v++) start[v + 1] += start[v]
+  const next = start.slice(0, vertexCount)
+  const trianglesOf = new Uint32Array(cornerCount)
+  for (let k = 0; k < cornerCount; k++) trianglesOf[next[index[k]]++] = (k / 3) | 0
+
+  const creaseDot = Math.cos(creaseAngle)
+  const outPositions = new Float32Array(cornerCount * 3)
+  const outNormals = new Float32Array(cornerCount * 3)
+  for (let k = 0; k < cornerCount; k++) {
+    const t = ((k / 3) | 0) * 3
+    const v = index[k]
+    let nx = 0, ny = 0, nz = 0
+    for (let j = start[v]; j < start[v + 1]; j++) {
+      const f = trianglesOf[j] * 3
+      if (faceNormals[f] * faceNormals[t] + faceNormals[f + 1] * faceNormals[t + 1] + faceNormals[f + 2] * faceNormals[t + 2] > creaseDot) {
+        nx += faceNormals[f]
+        ny += faceNormals[f + 1]
+        nz += faceNormals[f + 2]
+      }
     }
+    const length = Math.hypot(nx, ny, nz) || 1
+    outNormals[k * 3] = nx / length
+    outNormals[k * 3 + 1] = ny / length
+    outNormals[k * 3 + 2] = nz / length
+    outPositions[k * 3] = positions[v * 3]
+    outPositions[k * 3 + 1] = positions[v * 3 + 1]
+    outPositions[k * 3 + 2] = positions[v * 3 + 2]
   }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(outPositions, 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(outNormals, 3))
+  return geometry
 }
 
 // RoomEnvironment as the scene's reflections: metal materials look black without an environment map
@@ -111,9 +121,7 @@ function addEnvironment({ gl, scene }: RootState) {
   pmrem.dispose()
 }
 
-type SceneProps = Omit<RobotViewerCanvasProps, 'active'> & { onInteract: () => void }
-
-function Scene({ model, autoRotate, onReady, onError, onInteract }: SceneProps) {
+function Scene({ model, onReady, onError }: RobotViewerCanvasProps) {
   const [loaded, setLoaded] = useState<LoadedRobot>()
   const { camera, size, invalidate } = useThree()
   // Latest callbacks, without restarting the load when the parent passes new functions
@@ -152,14 +160,16 @@ function Scene({ model, autoRotate, onReady, onError, onInteract }: SceneProps) 
   useEffect(() => {
     if (!view) return
     const { distance, target } = view
+    const azimuth = model.view?.azimuth ?? START_AZIMUTH
+    const elevation = model.view?.elevation ?? START_ELEVATION
     camera.position.set(
-      target.x + distance * Math.cos(START_ELEVATION) * Math.cos(START_AZIMUTH),
-      target.y + distance * Math.sin(START_ELEVATION),
-      target.z + distance * Math.cos(START_ELEVATION) * Math.sin(START_AZIMUTH),
+      target.x + distance * Math.cos(elevation) * Math.cos(azimuth),
+      target.y + distance * Math.sin(elevation),
+      target.z + distance * Math.cos(elevation) * Math.sin(azimuth),
     )
     camera.lookAt(target)
     invalidate()
-  }, [view, camera, invalidate])
+  }, [view, camera, invalidate, model.view])
 
   if (!loaded || !view) return null
 
@@ -180,28 +190,23 @@ function Scene({ model, autoRotate, onReady, onError, onInteract }: SceneProps) 
         // Never below the floor, never straight down from the top
         minPolarAngle={0.35}
         maxPolarAngle={Math.PI / 2 - 0.04}
-        autoRotate={autoRotate}
-        autoRotateSpeed={1.2}
-        onStart={onInteract}
       />
     </>
   )
 }
 
-export default function RobotViewerCanvas({ model, active, autoRotate, onReady, onError }: RobotViewerCanvasProps) {
-  const [interacted, setInteracted] = useState(false)
-  const rotating = autoRotate && !interacted
+// The robot stays still until someone drags or zooms: frames are only drawn when something changes
+export default function RobotViewerCanvas({ model, onReady, onError }: RobotViewerCanvasProps) {
   return (
     <Canvas
       className="robot-viewer__canvas"
-      // Draw continuously only while it auto-rotates on screen; otherwise only after an interaction or change
-      frameloop={active && rotating ? 'always' : 'demand'}
+      frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ fov: FOV, near: 0.05, far: 50, position: [3, 1.5, 0] }}
       gl={{ alpha: true, antialias: true }}
       onCreated={addEnvironment}
     >
-      <Scene model={model} autoRotate={rotating} onReady={onReady} onError={onError} onInteract={() => setInteracted(true)} />
+      <Scene model={model} onReady={onReady} onError={onError} />
     </Canvas>
   )
 }

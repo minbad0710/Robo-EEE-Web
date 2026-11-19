@@ -58,34 +58,35 @@ export const contactLinks: ContactLink[] = [
   { icon: 'linkedin', label: 'LinkedIn: Robo@EEE', href: teamLinkedinUrl },
 ]
 
-export type Benchmark = { medal: string; result: string; event: string; team: string }
+// IEEE ICRA BARN Challenge results, one entry per year: the only place to edit them. The Home page's Achievements
+// (`benchmarks`) and the Competitions page's results row (`barnResults`, further down) are both built from it, so
+// the two pages always say the same thing.
+type BarnResult = { year: number; medal: string; result: string; team: string }
 
-export const benchmarks: Benchmark[] = [
-  { medal: '🥈', result: '2nd Place', event: 'ICRA BARN 2024', team: 'as MLDA Robo Team' },
-  { medal: '🏅', result: 'Finalist', event: 'ICRA BARN 2025', team: 'as MLDA Robo Team' },
-  { medal: '🥇', result: '1st Place (Sim)', event: 'BARN 2026', team: 'as MLDA Robo Team' },
+const barnHistory: BarnResult[] = [
+  { year: 2024, medal: '🥈', result: '2nd Place', team: 'MLDA Robo Team' },
+  { year: 2025, medal: '🏅', result: 'Finalist', team: 'MLDA Robo Team' },
+  // 3rd overall at the physical finals (Jun 2026)
+  { year: 2026, medal: '🥉', result: '3rd Place', team: 'MLDA Robo Team' },
 ]
 
-// `description` is shown on the Home page cards and the Technology page; `label` and `specs` (one line per entry) on the Technology page
-export type Platform = { track: string; name: string; description: string; label: string; specs: string[] }
+const barnNote = (entry: BarnResult) => `as ${entry.team}`
+
+export type Benchmark = { medal: string; result: string; event: string; team: string }
+
+export const benchmarks: Benchmark[] = barnHistory.map((entry) => ({
+  medal: entry.medal,
+  result: entry.result,
+  event: `ICRA BARN ${entry.year}`,
+  team: barnNote(entry),
+}))
+
+// `description` is shown on the Home page cards and the Technology page; `label`, `specs` (one line per entry) and the
+// optional `highlights` (a short title and one sentence each, listed under the description) on the Technology page
+export type PlatformHighlight = { title: string; text: string }
+export type Platform = { track: string; name: string; description: string; label: string; specs: string[]; highlights?: PlatformHighlight[] }
 
 export const platforms: Platform[] = [
-  {
-    track: 'BARN Challenge',
-    name: 'Clearpath Jackal',
-    description:
-      'Our platform for BARN navigation development, supporting obstacle perception, path planning and motion-control testing in constrained environments.',
-    label: 'BARN Challenge Platform',
-    specs: ['Jetson AGX Orin · High-torque 4WD', 'Velodyne VLP-16 · RealSense D435'],
-  },
-  {
-    track: 'RoboCup',
-    name: 'Galaxea R1',
-    description:
-      'A dual-arm mobile robot used as a baseline for integrating perception, manipulation, navigation and human–robot interaction for RoboCup@Home.',
-    label: 'RoboCup@Home Baseline',
-    specs: ['Galaxea Custom SDK · Holonomic Base', 'Stereo Depth · 6-DoF Assistive Arm'],
-  },
   {
     track: 'RoboCup',
     name: 'In-House Built Robot',
@@ -94,16 +95,64 @@ export const platforms: Platform[] = [
     label: 'RoboCup@Home Custom',
     specs: ['Jetson AGX Orin · Mecanum Drive', '7-DoF OpenArm', '2D Lidar · Realsense D455 & D405'],
   },
+  {
+    track: 'RoboCup',
+    name: 'Galaxea R1',
+    description:
+      'A dual-arm mobile robot used as a baseline for integrating perception, manipulation, navigation and human–robot interaction for RoboCup@Home.',
+    label: 'RoboCup@Home Baseline',
+    specs: ['Livox Mid-360 · Holonomic Base', 'Stereo Depth · 6-DoF Assistive Arm'],
+    // From Galaxea's R1 robot description (URDF): 3 steerable wheel modules, 4 torso joints, two 6-DoF arms with
+    // grippers, a ZED stereo camera in the head and a RealSense camera on each wrist
+    highlights: [
+      {
+        title: 'Drives in any direction',
+        text: 'Three wheels that each steer on their own let it slide sideways, cut diagonally or spin on the spot.',
+      },
+      {
+        title: 'A torso that bends and twists',
+        text: 'Four torso joints let it lean, crouch and turn its upper body up to 175° each way, reaching low and high without moving its base.',
+      },
+      {
+        title: 'Two arms, three sets of eyes',
+        text: 'Two 6-DoF arms with grippers, a stereo camera in the head and a depth camera on each wrist, so it sees exactly what its hands are doing.',
+      },
+    ],
+  },
+  {
+    track: 'BARN Challenge',
+    name: 'Clearpath Jackal',
+    description:
+      'Our platform for BARN navigation development, supporting obstacle perception, path planning and motion-control testing in constrained environments.',
+    label: 'BARN Challenge Platform',
+    specs: ['Jetson AGX Orin · High-torque 4WD', 'Hokuyo UST-10LX · RealSense D435'],
+    highlights: [
+      {
+        title: 'Power for every add-on',
+        text: '12 V at 10 A (120 W), plus 24–29 V at 20 A unregulated: enough to run a GPU computer, a LiDAR and cameras all at once.',
+      },
+      {
+        title: '20 kg of payload',
+        text: 'Strong enough to carry a more powerful computer, bolted straight onto the mounting plates.',
+      },
+      {
+        title: 'A brain we can upgrade',
+        text: 'A standard Mini-ITX board with a PCIe 3.0 x16 slot, so the onboard computer can be swapped out or expanded as our software grows.',
+      },
+    ],
+  },
 ]
 
 // Competitions page — label/value pairs under each track; `highlight` colours the value in the accent
 export type TrackStat = { label: string; value: string; note?: string; highlight?: boolean }
 
-export const barnResults: TrackStat[] = [
-  { label: '2024 Result', value: '2nd Place', note: 'as MLDA Robo' },
-  { label: '2025 Result', value: 'Finalist', note: 'as MLDA Robo' },
-  { label: '2026 Result', value: '3rd Place', note: 'as MLDA Robo', highlight: true },
-]
+// From barnHistory (above); the latest year is highlighted
+export const barnResults: TrackStat[] = barnHistory.map((entry, index) => ({
+  label: `${entry.year} Result`,
+  value: entry.result,
+  note: barnNote(entry),
+  highlight: index === barnHistory.length - 1,
+}))
 
 export const robocupFocus: TrackStat[] = [
   { label: 'HRI Decodes', value: 'Voice & Gesture', highlight: true },
@@ -156,18 +205,18 @@ export const milestones: Milestone[] = [
   },
 ]
 
-// Team page — Active Members. Department tabs across the top, in this order (advisors first). The people
-// themselves come from the backend: see data/teamMembers.ts.
+// Team page — Active Members. Department tabs across the top, in this order (advisors last); the first tab opens
+// by default. The people themselves come from the backend: see data/teamMembers.ts.
 export type TeamDepartment = { id: string; name: string; description: string }
 
 export const teamDepartments: TeamDepartment[] = [
-  { id: 'advisors', name: 'Advisors', description: 'Faculty and student advisors guiding the team with research expertise and experience.' },
   { id: 'leads', name: 'Leads', description: "Steering the team's vision, strategy and coordination across every department." },
   { id: 'software', name: 'Software', description: 'Building the perception, navigation and manipulation stack that makes our robots autonomous.' },
   { id: 'hardware', name: 'Hardware', description: 'Designing and building the mechanical and embedded systems inside every robot.' },
   { id: 'business', name: 'Business Development', description: 'Building relationships with the sponsors and partners who keep the team competing.' },
   { id: 'finance', name: 'Financial Controller', description: "Managing the team's budget, purchases and sponsorship funds." },
   { id: 'branding', name: 'Branding, Marketing & Website', description: 'Shaping the Team Robo brand across social media, events and this website.' },
+  { id: 'advisors', name: 'Advisors', description: 'Faculty and student advisors guiding the team with research expertise and experience.' },
 ]
 
 // Sponsors page, "Collaborations". Logos come from src/assets/sponsors/ by position (partner-1 = first card, …);
@@ -264,7 +313,7 @@ export const newsPosts: NewsPost[] = [
   {
     date: 'Feb 12, 2026',
     readTime: '3 min read',
-    title: '🥇 1st Place Dynamic Sim - BARN 2026',
+    title: '🥇 1st Place Dynamic Sim - ICRA BARN 2026',
     summary: 'Team Robo scores record path navigation metrics under dynamic cluttered virtual simulation models.',
   },
   {

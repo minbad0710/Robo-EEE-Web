@@ -74,7 +74,7 @@ Robo@EEE-web/
     │   ├── competitions/   # Track (one competition track), Milestones
     │   ├── technology/     # Deployments, Gallery
     │   ├── team/           # Members (year list + department tabs, advisors included + member cards)
-    │   ├── robot/          # RobotViewer (3D model with photo fallback), RobotViewerCanvas (three.js, lazy-loaded)
+    │   ├── robot/          # RobotViewer (3D model with poster fallback), RobotViewerCanvas (three.js, own chunk)
     │   ├── sponsors/       # CorePartners, SponsorWall, PartnerCta
     │   ├── join/           # ApplyCta, Faq
     │   └── news/           # NewsGrid
@@ -216,17 +216,20 @@ The Team page's advisors and members come from the backend (`GET /api/team-membe
 - The year list is built from the years in the data, newest first, so adding `AY27/28` members adds that year automatically.
 - No photo → default avatar. The GitHub, LinkedIn and website icons only show for the links a person has (`MemberLinks.tsx`).
 - Photos are cropped around the face and sized per screen by Cloudinary (`getOptimizedImageUrl()` in `utils/cloudinary.ts`), so any photo shape works.
+- The roster loads early: every page fetches it once the page has loaded and the browser is idle, or straight away when someone points at a Team link (`prefetchTeamMembers()` in `data/teamMembers.ts`). The API lets browsers reuse it for a minute, so the Team page usually gets it from the browser cache and its photos start loading at once. `index.html` also preconnects to Cloudinary, and `vite.config.ts` adds a preconnect to the API.
 - The API address is `http://localhost:5000/api` in development. **For the deployed site, set `VITE_API_URL`** (e.g. in Vercel → Settings → Environment Variables) to the deployed backend's URL. Without it, the deployed Team page shows "The member list couldn't be loaded". The backend's `CLIENT_ORIGIN` must also include the site's URL.
 
-## 3D robot viewer (Galaxea R1)
+## 3D robot viewers (Galaxea R1, Clearpath Jackal)
 
-On the Technology page, the Galaxea R1 row shows an interactive 3D model (drag to rotate, scroll or pinch to zoom) instead of a photo: `components/robot/RobotViewer.tsx`, reusable for other robots via `data/robots.ts` (URDF, display pose, colours per link).
+On the Technology page, the Galaxea R1 and Clearpath Jackal rows show interactive 3D models (drag to rotate, scroll or pinch to zoom) instead of photos: `components/robot/RobotViewer.tsx`, reusable for other robots via `data/robots.ts` (model file, starting view, credit).
 
-- three.js, React Three Fiber and drei are in a separate JS chunk (`RobotViewerCanvas.tsx`), downloaded only when the viewer is about to scroll into view. The main bundle grows by ~4 KB.
-- The photo (`assets/technology/deployment-2.webp`) shows while the model loads, and stays if WebGL is missing or loading fails.
+- **One model file per robot**, already posed, coloured and standing on the floor, built by a script in `tools/` (shared part: `tools/robot-model.mjs`). The pose and the colour of each part are set in those scripts.
+  - `public/models/r1/r1.glb` (~0.45 MB, ~148k triangles) from Galaxea's URDF + STL files: put the source in `tools/r1-source/` (git-ignored; see the comment at the top of `tools/build-r1-assets.mjs`) and run `yarn build:r1`.
+  - `public/models/jackal/jackal.glb` (~0.2 MB, ~73k triangles) from Clearpath's STEP model ([Jackal integration page](https://docs.clearpathrobotics.com/docs_robots/outdoor_robots/jackal/integration_jackal/), "Download STEP Model Of The Robot"), with the team's Hokuyo UST-10LX lidar on the front accessory mount (mesh and mount position from Clearpath's BSD-licensed [jackal_description](https://github.com/jackal/jackal/tree/noetic-devel/jackal_description)). Save both files in `tools/jackal-source/` (git-ignored; links at the top of `tools/build-jackal-assets.mjs`) and run `yarn build:jackal` (about a minute; uses `occt-import-js`, a dev dependency, to read STEP).
+- **Loads early**: as soon as the Technology page opens, the 3D code (three.js, React Three Fiber and drei, a separate JS chunk, `RobotViewerCanvas.tsx`) and the model files download side by side (`components/robot/modelCache.ts`). Normals aren't stored in the files (that would make them ~2.5× bigger); the viewer computes creased normals on load in a few milliseconds.
+- **Posters**: `assets/technology/r1-poster.webp` and `jackal-poster.webp` are renders of the 3D models from the viewer's starting view, on a transparent background. They show while the models load, so the switch to 3D is barely visible, and stay if WebGL is missing or loading fails. After changing a model or the viewer's look: `yarn build`, `yarn render:posters` (`tools/render-posters.mjs`, needs Chrome), then build again.
 - **three.js is pinned to 0.182.0**: newer versions print a `THREE.Clock` deprecation warning from React Three Fiber 9.8.
-- Model files: `public/models/r1/` (trimmed URDF + 34 `.glb` meshes, ~0.6 MB, ~148k triangles), built from the original 32 MB STL files by `tools/build-r1-assets.mjs`. To rebuild: put the source in `tools/r1-source/` (git-ignored; see the comment at the top of the script) and run `yarn build:r1`.
-- Source: [userguide-galaxea/robot_descriptions](https://github.com/userguide-galaxea/robot_descriptions), `r1_description/`, commit `72008ea9`. **That repo has no licence: get Galaxea's permission before deploying publicly.**
+- **Licences: neither model may be published without permission.** Galaxea's [robot_descriptions](https://github.com/userguide-galaxea/robot_descriptions) repo (`r1_description/`, commit `72008ea9`) has no licence, and Clearpath's docs site says "All rights reserved". Ask both companies before deploying publicly.
 
 ## Images
 
@@ -239,7 +242,7 @@ All photos are **demo images** for now. Each page has its own folder in `src/ass
 | | `track-1-right-top.webp` | Track 01, small photo top right |
 | | `track-1-right-bottom.webp` | Track 01, small photo bottom right |
 | | `track-2-banner.webp` | Track 02 (RoboCup@Home), full-width photo |
-| `technology/` | `deployment-1.webp` … `deployment-3.webp` | Robot Deployments rows, top to bottom (Jackal, Galaxea R1, In-House) |
+| `technology/` | `deployment-1.webp` … `deployment-3.webp` | Robot Deployments pictures: 1 = Jackal, 2 = Galaxea R1, 3 = In-House (matched by robot name in `Deployments.tsx`). 1 and 2 aren't used at the moment: the 3D viewers show `jackal-poster.webp` and `r1-poster.webp` |
 | | `gallery-banner.webp` | Prototype Gallery, wide image |
 | | `gallery-1.webp` … `gallery-3.webp` | Prototype Gallery, small images left to right |
 | `team/` | `default-avatar.webp` | Member and advisor cards without a photo: the team's blank profile template (real photos are on Cloudinary, see "Team members") |

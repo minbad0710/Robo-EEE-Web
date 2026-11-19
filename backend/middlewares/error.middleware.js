@@ -3,11 +3,14 @@ const multer = require('multer');
 
 // Any request that didn't match a route
 const notFound = (req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.status(404).json({ message: `Not found: ${req.method} ${req.originalUrl}` });
 };
 
 // Turns thrown errors into JSON responses. Express only treats it as an error handler because it takes 4 arguments.
 const errorHandler = (err, req, res, next) => {
+  // An error must never be cached (cache.middleware.js may have set caching headers before the error happened)
+  res.set('Cache-Control', 'no-store');
   if (err instanceof mongoose.Error.ValidationError) {
     const errors = Object.fromEntries(Object.entries(err.errors).map(([path, error]) => [path, error.message]));
     return res.status(400).json({ message: 'Validation failed', errors });

@@ -1,20 +1,22 @@
-import deployment1 from '../../assets/technology/deployment-1.webp'
-import deployment2 from '../../assets/technology/deployment-2.webp'
 import deployment3 from '../../assets/technology/deployment-3.webp'
-import { galaxeaR1, type RobotModel } from '../../data/robots'
+import jackalPoster from '../../assets/technology/jackal-poster.webp'
+import r1Poster from '../../assets/technology/r1-poster.webp'
+import { clearpathJackal, galaxeaR1, type RobotModel } from '../../data/robots'
 import { platforms } from '../../data/site'
 import RobotViewer from '../robot/RobotViewer'
 
-type Visual = { src: string; alt: string; model?: RobotModel }
+// `stage` sizes the 3D view: 'tall' (default) for a standing robot, 'wide' (4:3) for a low, wide one
+type Visual = { src: string; alt: string; model?: RobotModel; stage?: 'tall' | 'wide' }
 
-// Picture for each entry in `platforms`, in the same order (deployment-1 = first robot, …). `null` = no picture yet
-// (the text then takes the full width). `model` shows an interactive 3D model instead, with the photo as its poster
-// and fallback.
-const visuals: (Visual | null)[] = [
-  { src: deployment1, alt: 'Clearpath Jackal robot on a gravel quarry floor' },
-  { src: deployment2, alt: 'Galaxea R1 dual-arm mobile humanoid robot', model: galaxeaR1 },
-  { src: deployment3, alt: 'In-house robot arm picking up a cup in a home living room' },
-]
+// Picture for each robot in `platforms`, by name; a robot not listed here has no picture yet (the text then takes
+// the full width). `model` shows an interactive 3D model instead, with `src` as its poster and fallback: a render of
+// the model itself (yarn render:posters, tools/render-posters.mjs). The photos deployment-1.webp (Jackal) and
+// deployment-2.webp (R1) aren't used at the moment.
+const visuals: Record<string, Visual> = {
+  'In-House Built Robot': { src: deployment3, alt: 'In-house robot arm picking up a cup in a home living room' },
+  'Galaxea R1': { src: r1Poster, alt: 'Galaxea R1 dual-arm mobile humanoid robot', model: galaxeaR1 },
+  'Clearpath Jackal': { src: jackalPoster, alt: 'Clearpath Jackal four-wheeled outdoor robot', model: clearpathJackal, stage: 'wide' },
+}
 
 export default function Deployments() {
   return (
@@ -28,14 +30,14 @@ export default function Deployments() {
         */}
         <div>
           {platforms.map((platform, index) => {
-            const visual = visuals[index]
+            const visual = visuals[platform.name]
             const flipped = index % 2 === 1
             return (
               <article key={platform.name} className="showcase-row grid items-center gap-[32px] lg:grid-cols-2 lg:gap-[72px]">
                 {visual && (
                   <div className={flipped ? 'order-2 lg:order-first' : 'order-2'} data-aos={flipped ? 'fade-right' : 'fade-left'}>
                     {visual.model ? (
-                      <div className="showcase-model">
+                      <div className={`showcase-model ${visual.stage === 'wide' ? 'showcase-model--wide' : ''}`}>
                         <RobotViewer model={visual.model} fallbackImage={visual} />
                       </div>
                     ) : (
@@ -50,6 +52,16 @@ export default function Deployments() {
                   <p className="eyebrow eyebrow--accent">{platform.label}</p>
                   <h2 className="display-heading mt-[12px] text-h2 leading-[1.15]">{platform.name}</h2>
                   <p className="mt-[20px] max-w-[520px] text-base leading-relaxed text-body md:text-lead">{platform.description}</p>
+                  {platform.highlights && (
+                    <dl className="mt-[28px] flex max-w-[560px] flex-col gap-[18px]">
+                      {platform.highlights.map((highlight) => (
+                        <div key={highlight.title} className="platform-highlight">
+                          <dt className="platform-highlight__title">{highlight.title}</dt>
+                          <dd className="mt-[4px] text-sm leading-relaxed text-body">{highlight.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                   {/* Each spec line ("Jetson AGX Orin · High-torque 4WD") becomes one chip per item */}
                   <ul className="mt-[28px] flex max-w-[560px] flex-wrap gap-[10px]">
                     {platform.specs

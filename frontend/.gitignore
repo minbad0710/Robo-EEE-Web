@@ -28,3 +28,6 @@ tools/r1-source/
 
 # Jackal source STEP (27 MB), downloaded by hand, see tools/build-jackal-assets.mjs
 tools/jackal-source/
+
+# In-house robot CAD (robo_main.STEP, ~470 MB), exported from SolidWorks, see tools/build-inhouse-assets.mjs
+tools/inhouse-source/

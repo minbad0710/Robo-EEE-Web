@@ -1,7 +1,7 @@
-import deployment3 from '../../assets/technology/deployment-3.webp'
+import inhousePoster from '../../assets/technology/inhouse-poster.webp'
 import jackalPoster from '../../assets/technology/jackal-poster.webp'
 import r1Poster from '../../assets/technology/r1-poster.webp'
-import { clearpathJackal, galaxeaR1, type RobotModel } from '../../data/robots'
+import { clearpathJackal, galaxeaR1, inhouseRobot, type RobotModel } from '../../data/robots'
 import { platforms } from '../../data/site'
 import RobotViewer from '../robot/RobotViewer'
 
@@ -10,10 +10,10 @@ type Visual = { src: string; alt: string; model?: RobotModel; stage?: 'tall' | '
 
 // Picture for each robot in `platforms`, by name; a robot not listed here has no picture yet (the text then takes
 // the full width). `model` shows an interactive 3D model instead, with `src` as its poster and fallback: a render of
-// the model itself (yarn render:posters, tools/render-posters.mjs). The photos deployment-1.webp (Jackal) and
-// deployment-2.webp (R1) aren't used at the moment.
+// the model itself (yarn render:posters, tools/render-posters.mjs). The pictures deployment-1.webp (Jackal),
+// deployment-2.webp (R1) and deployment-3.webp (in-house robot) aren't used at the moment.
 const visuals: Record<string, Visual> = {
-  'In-House Built Robot': { src: deployment3, alt: 'In-house robot arm picking up a cup in a home living room' },
+  'In-House Built Robot': { src: inhousePoster, alt: 'Team Robo@EEE in-house mobile manipulator with two arms on a linear lifter', model: inhouseRobot },
   'Galaxea R1': { src: r1Poster, alt: 'Galaxea R1 dual-arm mobile humanoid robot', model: galaxeaR1 },
   'Clearpath Jackal': { src: jackalPoster, alt: 'Clearpath Jackal four-wheeled outdoor robot', model: clearpathJackal, stage: 'wide' },
 }
@@ -72,6 +72,20 @@ export default function Deployments() {
                         </li>
                       ))}
                   </ul>
+                  {/* Where a 3D model made by someone else comes from (RobotModel.credits) */}
+                  {visual?.model?.credits && (
+                    <p className="model-credit">
+                      3D model:{' '}
+                      {visual.model.credits.map((credit, creditIndex) => (
+                        <span key={credit.href}>
+                          {creditIndex > 0 && ' · '}
+                          <a href={credit.href} target="_blank" rel="noreferrer">
+                            {credit.label}
+                          </a>
+                        </span>
+                      ))}
+                    </p>
+                  )}
                 </div>
               </article>
             )

@@ -3,3 +3,4 @@
 # frontend/ and backend/ have their own .gitignore files; these are a safety net
 node_modules/
 .env
+robo_main.STEP

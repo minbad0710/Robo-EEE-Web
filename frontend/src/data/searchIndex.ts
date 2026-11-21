@@ -5,6 +5,7 @@ import {
   milestones,
   navLinks,
   newsPosts,
+  openSourceGroups,
   platforms,
   sponsors,
   type NavLink,
@@ -29,8 +30,8 @@ const pageDetails: Record<string, { description: string; keywords: string[] }> =
     keywords: ['competition', 'icra', 'ieee', 'barn', 'barn challenge', 'robocup@home', 'robocup', 'results', 'awards', 'milestones', 'roadmap', 'vienna', ...milestones.map((m) => m.title)],
   },
   '/technology': {
-    description: 'Our robots, hardware and prototype gallery',
-    keywords: ['tech', 'robots', 'robot deployments', 'platforms', 'hardware', 'software', 'specs', 'prototype gallery', 'cad', ...platforms.map((p) => p.name), ...platforms.flatMap((p) => p.specs)],
+    description: 'Our robots, hardware and open-source code',
+    keywords: ['tech', 'robots', 'robot deployments', 'platforms', 'hardware', 'software', 'specs', 'cad', 'open source', 'github', 'code', 'repositories', 'ros', 'ros 2', ...platforms.map((p) => p.name), ...platforms.flatMap((p) => p.specs), ...openSourceGroups.flatMap((g) => g.repos.map((r) => r.repo))],
   },
   '/team': {
     description: 'Active members and advisors',

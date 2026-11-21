@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "build:r1": "node tools/build-r1-assets.mjs",
     "build:jackal": "node tools/build-jackal-assets.mjs",
+    "build:inhouse": "node tools/build-inhouse-assets.mjs",
     "render:posters": "node tools/render-posters.mjs"
   },
   "dependencies": {

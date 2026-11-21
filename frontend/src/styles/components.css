@@ -783,6 +783,74 @@ main > :nth-child(even of section:not(.section-plain)) {
   cursor: grabbing;
 }
 
+/* Technology — "3D model: …" credit under a robot's specs, small and quiet */
+.model-credit {
+  margin-top: 20px;
+  font-family: var(--font-code);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.model-credit a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line-strong);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.model-credit a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* Technology — Open Source: one card per GitHub repository, the whole card is the link */
+.repo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface-soft);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.repo-card:hover {
+  border-color: var(--color-primary-dark);
+  transform: translateY(-2px);
+}
+
+.repo-card:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+/* Repository names are long single words (core-mode_switching_mpc_2026): allow breaking anywhere */
+.repo-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-code);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--color-primary-dark);
+  overflow-wrap: anywhere;
+}
+
+.repo-card__description {
+  flex: 1;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-body);
+}
+
+.repo-card__meta {
+  font-family: var(--font-code);
+  font-size: var(--fs-xs);
+  color: var(--color-muted);
+}
+
 /* Technology — gallery photos */
 .gallery-tile {
   position: relative;

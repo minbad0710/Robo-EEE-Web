@@ -49,6 +49,8 @@ export type SocialIcon = 'email' | 'instagram' | 'linkedin' | 'github' | 'websit
 
 export type ContactLink = NavLink & { icon: SocialIcon }
 
+export const githubOrgUrl = 'https://github.com/Team-Robo'
+
 export const teamLinkedinUrl = 'https://www.linkedin.com/company/robo-at-eee/posts/?feedView=all'
 
 // `label` is used as the icon's accessible name and hover tooltip
@@ -56,6 +58,7 @@ export const contactLinks: ContactLink[] = [
   { icon: 'email', label: 'Email: teamrobontu@gmail.com', href: 'mailto:teamrobontu@gmail.com' },
   { icon: 'instagram', label: 'Instagram: @robo_at_eee', href: 'https://www.instagram.com/robo_at_eee/' },
   { icon: 'linkedin', label: 'LinkedIn: Robo@EEE', href: teamLinkedinUrl },
+  { icon: 'github', label: 'GitHub: Team-Robo', href: githubOrgUrl },
 ]
 
 // IEEE ICRA BARN Challenge results, one entry per year: the only place to edit them. The Home page's Achievements
@@ -93,7 +96,25 @@ export const platforms: Platform[] = [
     description:
       'An in-house mobile manipulator being developed for RoboCup@Home, with a modular design supporting integration, maintenance and iterative testing.',
     label: 'RoboCup@Home Custom',
-    specs: ['Jetson AGX Orin · Mecanum Drive', '7-DoF OpenArm', '2D Lidar · Realsense D455 & D405'],
+    // Matches the CAD assembly (robo_main.STEP, Nov 2026): two OpenArm arms on a linear lifter, a lidar, a ZED 2i,
+    // two RealSense D455 (front plate and arm lifter) and a 48 V 35 Ah battery
+    specs: ['Jetson AGX Orin · Mecanum Drive', 'Dual 7-DoF OpenArm · Linear Lifter', '2D Lidar · ZED 2i · 2× RealSense D455', '48 V 35 Ah Battery'],
+    // Also from the CAD assembly: aluminium-extrusion frame, three electronics shelves with the team's own circuit
+    // boards, the sensors' positions, and the battery (48 V × 35 Ah ≈ 1.7 kWh)
+    highlights: [
+      {
+        title: 'Two arms on a lift',
+        text: 'Two 7-DoF OpenArm arms ride on a linear lifter, so both hands rise and lower together to work at a table or reach a shelf.',
+      },
+      {
+        title: 'Eyes at every height',
+        text: 'A ZED 2i stereo camera and a touchscreen up top, a RealSense D455 on the arm lift, another at the front and a 2D lidar on the deck.',
+      },
+      {
+        title: 'Built by us, layer by layer',
+        text: 'An aluminium-extrusion frame holding three electronics shelves, circuit boards designed by the team and a 48 V 35 Ah battery (about 1.7 kWh).',
+      },
+    ],
   },
   {
     track: 'RoboCup',
@@ -346,4 +367,78 @@ export const newsPosts: NewsPost[] = [
     title: 'Workshop: Intro to ROS2 Navigation',
     summary: 'Students complete turtlesim by working with TF frames, ros2 nodes, etc.',
   },
+]
+
+// Technology page, "Open Source": repositories on the team's GitHub (github.com/Team-Robo), in groups. `repo` is the
+// name under Team-Robo; `origin` credits where a copy came from. Descriptions follow each repository's own README.
+// Forks of other people's projects aren't listed as cards, only credited in `openSourceForks`.
+export type OpenSourceRepo = { repo: string; description: string; language: string; license?: string; origin?: string }
+export type OpenSourceGroup = { title: string; description: string; repos: OpenSourceRepo[] }
+
+export const openSourceGroups: OpenSourceGroup[] = [
+  {
+    title: 'Navigation',
+    description: 'Planners and full navigation stacks from our IEEE ICRA BARN Challenge entries, built on ROS and move_base.',
+    repos: [
+      {
+        repo: 'core-mode_switching_mpc_2026',
+        description: 'Mode-switching Model Predictive Control local planner for move_base, built with acados for the ICRA BARN Challenge 2026.',
+        language: 'C++',
+      },
+      {
+        repo: 'nav-D_Lite',
+        description: 'A move_base global planner plugin implementing D* Lite, which replans quickly around unexpected or moving obstacles.',
+        language: 'C++',
+        license: 'GPL-2.0',
+      },
+      {
+        repo: 'mlda-barn-2024',
+        description: 'Our 2nd-place navigation stack for the ICRA BARN Challenge 2024, built as MLDA@EEE.',
+        language: 'Python',
+        license: 'MIT',
+        origin: 'MLDA-NTU/mlda-barn-2024',
+      },
+      {
+        repo: 'mlda-barn-2025',
+        description: 'Our finalist solution for the ICRA BARN Challenge 2025, built as MLDA@EEE.',
+        language: 'Python',
+        license: 'MIT',
+        origin: 'MLDA-Robotics/mlda-barn-2025',
+      },
+      {
+        repo: 'nav-barn_architecture_diagrams',
+        description: 'Architecture diagrams of our 2025 BARN and DynaBARN navigation stacks.',
+        language: 'Diagrams',
+      },
+    ],
+  },
+  {
+    title: 'Learning ROS 2',
+    description: 'Starter kits from our 2026 open recruitment for RoboCup@Home: each one comes with a guide, a code skeleton and a way to test your work.',
+    repos: [
+      {
+        repo: '2026_OpenRecruitment_NavigationSlamAssignment',
+        description: 'TurtleBot3 + Nav2 starter kit: write a global path planner in Python or as a C++ Nav2 plugin, then score it with the included benchmark.',
+        language: 'Python',
+      },
+      {
+        repo: '2026_OpenRecruitment_PerceptionAssignment',
+        description: 'On-demand YOLO detection: a ROS 2 service that finds objects in a single image only when asked.',
+        language: 'Python',
+      },
+      {
+        repo: '2026_OpenRecruitment_ManipulatorAssignment',
+        description: 'A robot-arm manipulation assignment with a step-by-step tutorial for newcomers.',
+        language: 'Python',
+      },
+    ],
+  },
+]
+
+// Forks of other people's projects that we build on, credited under the cards
+export const openSourceForks: { label: string; upstream: string }[] = [
+  { label: 'Jackal packages', upstream: 'jackal/jackal' },
+  { label: 'obstacle_detector', upstream: 'tysik/obstacle_detector' },
+  { label: 'DynaBARN', upstream: 'aninair1905/DynaBARN' },
+  { label: 'BARN Challenge worlds', upstream: 'Daffan/the-barn-challenge' },
 ]

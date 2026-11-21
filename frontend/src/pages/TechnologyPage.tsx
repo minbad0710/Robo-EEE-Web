@@ -1,5 +1,6 @@
 import PageHero from '../components/PageHero'
 import Deployments from '../components/technology/Deployments'
+import OpenSource from '../components/technology/OpenSource'
 // import Gallery from '../components/technology/Gallery'
 
 export default function TechnologyPage() {
@@ -13,6 +14,7 @@ export default function TechnologyPage() {
         titleClassName="max-w-[780px]"
       />
       <Deployments />
+      <OpenSource />
       {/* Prototype Gallery hidden for now. To show it again, uncomment this line and the import at the top. */}
       {/* <Gallery /> */}
     </>

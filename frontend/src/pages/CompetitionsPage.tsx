@@ -3,10 +3,10 @@ import track1RightBottom from '../assets/competitions/track-1-right-bottom.webp'
 import track1RightTop from '../assets/competitions/track-1-right-top.webp'
 import track2Banner from '../assets/competitions/track-2-banner.webp'
 import Milestones from '../components/competitions/Milestones'
+import AchievementCards from '../components/AchievementCards'
 import Track from '../components/competitions/Track'
 import PageHero from '../components/PageHero'
 // robocupFocus is kept for the commented-out RoboCup results row below
-import { barnResults } from '../data/site'
 
 export default function CompetitionsPage() {
   return (
@@ -51,7 +51,7 @@ export default function CompetitionsPage() {
             </div>
           </div>
         }
-        stats={barnResults}
+        results={<AchievementCards />}
       />
 
       <Track

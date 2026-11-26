@@ -11,10 +11,12 @@ type TrackProps = {
   media: ReactNode
   /** Row of results under the photos — omit it to hide the row */
   stats?: TrackStat[]
+  /** Or any block of results under the photos instead (the BARN track shows the achievement cards) */
+  results?: ReactNode
 }
 
 // One competition track: heading + figure, photo block, and a row of results underneath
-export default function Track({ number, title, description, figure, figureLabel, media, stats }: TrackProps) {
+export default function Track({ number, title, description, figure, figureLabel, media, stats, results }: TrackProps) {
   return (
     <section>
       <div className="page-container py-[64px] md:py-[96px]">
@@ -49,6 +51,8 @@ export default function Track({ number, title, description, figure, figureLabel,
             ))}
           </dl>
         )}
+
+        {results && <div className="mt-[40px] border-t border-line pt-[8px]">{results}</div>}
       </div>
     </section>
   )

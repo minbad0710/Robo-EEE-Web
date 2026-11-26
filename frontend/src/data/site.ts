@@ -61,27 +61,35 @@ export const contactLinks: ContactLink[] = [
   { icon: 'github', label: 'GitHub: Team-Robo', href: githubOrgUrl },
 ]
 
-// IEEE ICRA BARN Challenge results, one entry per year: the only place to edit them. The Home page's Achievements
-// (`benchmarks`) and the Competitions page's results row (`barnResults`, further down) are both built from it, so
-// the two pages always say the same thing.
+// IEEE ICRA BARN Challenge results, one entry per year: the only place to edit them. Shown as cards (`benchmarks`,
+// components/AchievementCards.tsx) on both the Home page's Achievements and the Competitions page's BARN track.
 type BarnResult = { year: number; medal: string; result: string; team: string }
 
 const barnHistory: BarnResult[] = [
   { year: 2024, medal: '🥈', result: '2nd Place', team: 'MLDA Robo Team' },
-  { year: 2025, medal: '🏅', result: 'Finalist', team: 'MLDA Robo Team' },
-  // 3rd overall at the physical finals (Jun 2026)
-  { year: 2026, medal: '🥉', result: '3rd Place', team: 'MLDA Robo Team' },
+  // The organisers' 2025 leaderboard lists the team (as MLDA-NTU) 10th in the simulation round
+  { year: 2025, medal: '🏅', result: 'Finalist (10th in Simulation)', team: 'MLDA Robo Team' },
+  // 3rd overall at the physical finals (Jun 2026), listed by the organisers as "Team Robo": the team's first year
+  // under its own name, after leaving MLDA@EEE in Apr 2026
+  { year: 2026, medal: '🥉', result: '3rd Place', team: 'Team Robo' },
 ]
 
 const barnNote = (entry: BarnResult) => `as ${entry.team}`
 
-export type Benchmark = { medal: string; result: string; event: string; team: string }
+// The organisers' pages (George Mason University): each year's leaderboard, and their report on that year's results
+const barnLeaderboard = (year: number) =>
+  `https://people.cs.gmu.edu/~xiao/Research/BARN_Challenge/BARN_Challenge${String(year).slice(2)}.html#leaderboard`
+const barnReport = (year: number) => `https://people.cs.gmu.edu/~xiao/papers/barn${String(year).slice(2)}_report.pdf`
+
+export type Benchmark = { medal: string; result: string; event: string; team: string; href: string; report: string }
 
 export const benchmarks: Benchmark[] = barnHistory.map((entry) => ({
   medal: entry.medal,
   result: entry.result,
   event: `ICRA BARN ${entry.year}`,
   team: barnNote(entry),
+  href: barnLeaderboard(entry.year),
+  report: barnReport(entry.year),
 }))
 
 // `description` is shown on the Home page cards and the Technology page; `label`, `specs` (one line per entry) and the
@@ -146,7 +154,7 @@ export const platforms: Platform[] = [
     description:
       'Our platform for BARN navigation development, supporting obstacle perception, path planning and motion-control testing in constrained environments.',
     label: 'BARN Challenge Platform',
-    specs: ['Jetson AGX Orin · High-torque 4WD', 'Hokuyo UST-10LX · RealSense D435'],
+    specs: ['High-torque 4WD · Hokuyo UST-10LX'],
     highlights: [
       {
         title: 'Power for every add-on',
@@ -166,14 +174,6 @@ export const platforms: Platform[] = [
 
 // Competitions page — label/value pairs under each track; `highlight` colours the value in the accent
 export type TrackStat = { label: string; value: string; note?: string; highlight?: boolean }
-
-// From barnHistory (above); the latest year is highlighted
-export const barnResults: TrackStat[] = barnHistory.map((entry, index) => ({
-  label: `${entry.year} Result`,
-  value: entry.result,
-  note: barnNote(entry),
-  highlight: index === barnHistory.length - 1,
-}))
 
 export const robocupFocus: TrackStat[] = [
   { label: 'HRI Decodes', value: 'Voice & Gesture', highlight: true },
@@ -369,76 +369,10 @@ export const newsPosts: NewsPost[] = [
   },
 ]
 
-// Technology page, "Open Source": repositories on the team's GitHub (github.com/Team-Robo), in groups. `repo` is the
-// name under Team-Robo; `origin` credits where a copy came from. Descriptions follow each repository's own README.
-// Forks of other people's projects aren't listed as cards, only credited in `openSourceForks`.
-export type OpenSourceRepo = { repo: string; description: string; language: string; license?: string; origin?: string }
-export type OpenSourceGroup = { title: string; description: string; repos: OpenSourceRepo[] }
-
-export const openSourceGroups: OpenSourceGroup[] = [
-  {
-    title: 'Navigation',
-    description: 'Planners and full navigation stacks from our IEEE ICRA BARN Challenge entries, built on ROS and move_base.',
-    repos: [
-      {
-        repo: 'core-mode_switching_mpc_2026',
-        description: 'Mode-switching Model Predictive Control local planner for move_base, built with acados for the ICRA BARN Challenge 2026.',
-        language: 'C++',
-      },
-      {
-        repo: 'nav-D_Lite',
-        description: 'A move_base global planner plugin implementing D* Lite, which replans quickly around unexpected or moving obstacles.',
-        language: 'C++',
-        license: 'GPL-2.0',
-      },
-      {
-        repo: 'mlda-barn-2024',
-        description: 'Our 2nd-place navigation stack for the ICRA BARN Challenge 2024, built as MLDA@EEE.',
-        language: 'Python',
-        license: 'MIT',
-        origin: 'MLDA-NTU/mlda-barn-2024',
-      },
-      {
-        repo: 'mlda-barn-2025',
-        description: 'Our finalist solution for the ICRA BARN Challenge 2025, built as MLDA@EEE.',
-        language: 'Python',
-        license: 'MIT',
-        origin: 'MLDA-Robotics/mlda-barn-2025',
-      },
-      {
-        repo: 'nav-barn_architecture_diagrams',
-        description: 'Architecture diagrams of our 2025 BARN and DynaBARN navigation stacks.',
-        language: 'Diagrams',
-      },
-    ],
-  },
-  {
-    title: 'Learning ROS 2',
-    description: 'Starter kits from our 2026 open recruitment for RoboCup@Home: each one comes with a guide, a code skeleton and a way to test your work.',
-    repos: [
-      {
-        repo: '2026_OpenRecruitment_NavigationSlamAssignment',
-        description: 'TurtleBot3 + Nav2 starter kit: write a global path planner in Python or as a C++ Nav2 plugin, then score it with the included benchmark.',
-        language: 'Python',
-      },
-      {
-        repo: '2026_OpenRecruitment_PerceptionAssignment',
-        description: 'On-demand YOLO detection: a ROS 2 service that finds objects in a single image only when asked.',
-        language: 'Python',
-      },
-      {
-        repo: '2026_OpenRecruitment_ManipulatorAssignment',
-        description: 'A robot-arm manipulation assignment with a step-by-step tutorial for newcomers.',
-        language: 'Python',
-      },
-    ],
-  },
-]
-
-// Forks of other people's projects that we build on, credited under the cards
-export const openSourceForks: { label: string; upstream: string }[] = [
-  { label: 'Jackal packages', upstream: 'jackal/jackal' },
-  { label: 'obstacle_detector', upstream: 'tysik/obstacle_detector' },
-  { label: 'DynaBARN', upstream: 'aninair1905/DynaBARN' },
-  { label: 'BARN Challenge worlds', upstream: 'Daffan/the-barn-challenge' },
-]
+// Technology page, "Open Source": a link to the team's software release portal, which lists and documents all the
+// public repositories (built from github.com/Team-Robo/robocuphome_release). The intro follows the portal's own.
+export const softwarePortal = {
+  url: 'https://team-robo.github.io/robocuphome_release/',
+  intro:
+    'Our modular ROS 2 Humble service-robot stack (speech, perception, grasping, manipulation, semantic mapping and operator tools), alongside our ROS 1 Noetic BARN Challenge navigation repositories.',
+}
